@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jesko Jets - Private Aviation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-cream: #FFF8ED;
+            --color-dark: #2D2423;
+            --color-brown: #312726;
+            --color-text-dark: #1a1a1a;
+            --color-text-light: #ffffff;
+        }
+
+        html {
+            scroll-behavior: auto;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-dark);
+            color: var(--color-text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Preloader */
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--color-dark);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+
+        .preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .preloader-logo {
+            font-size: 2rem;
+            color: white;
+            letter-spacing: 0.3em;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 25px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: background 0.3s ease;
+        }
+
+        nav.scrolled {
+            background: rgba(45, 36, 35, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-left {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-left a, .nav-right a {
+            color: var(--color-text-light);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-left a:hover, .nav-right a:hover {
+            opacity: 0.7;
+        }
+
+        .nav-center {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .nav-center .logo {
+            font-size: 22px;
+            color: white;
+            letter-spacing: 0.15em;
+            font-weight: 300;
+            font-style: italic;
+        }
+
+        .nav-right {
+            display: flex;
+            gap: 40px;
+        }
+
+        /* ========== IMMERSIVE SCROLL CONTAINER ========== */
+        .immersive-container {
+            position: relative;
+            height: 400vh;
+        }
+
+        .immersive-sticky {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Hero Background */
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #5a4a42 0%, #3d322e 50%, #2d2423 100%);
+            z-index: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Airplane Window - Will scale up on scroll */
+        .airplane-window {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 500px;
+            height: 650px;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(180deg, #d8d4cf 0%, #c4c0bb 100%);
+            border-radius: 50% 50% 48% 48%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 80px rgba(0,0,0,0.3), 0 30px 80px rgba(0,0,0,0.4);
+            z-index: 2;
+            will-change: transform;
+        }
+
+        .window-frame {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(180deg, #e8e4df 0%, #d4d0cb 100%);
+            z-index: 1;
+        }
+
+        .window-inner {
+            width: 88%;
+            height: 88%;
+            border-radius: 50% 50% 48% 48%;
+            overflow: hidden;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Sky View through window */
+        .sky-view {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg,
+                #5a9fcf 0%,
+                #7ab8d4 20%,
+                #9ecbe3 40%,
+                #b8dae9 60%,
+                #d4e8f2 80%,
+                #e8f0f4 100%
+            );
+        }
+
+        .clouds-layer {
+            position: absolute;
+            width: 300%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+            animation: moveClouds 40s linear infinite;
+            opacity: 0.9;
+        }
+
+        @keyframes moveClouds {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-66.66%); }
+        }
+
+        .window-shade {
+            position: absolute;
+            top: -5%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 55%;
+            height: 12%;
+            background: linear-gradient(180deg, #7a7570 0%, #9a9590 50%, #b4b0ab 100%);
+            border-radius: 0 0 50% 50%;
+            z-index: 10;
+        }
+
+        .window-logo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 26px;
+            color: white;
+            letter-spacing: 0.2em;
+            font-weight: 300;
+            font-style: italic;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+            z-index: 15;
+            white-space: nowrap;
+            will-change: transform;
+        }
+
+        /* Hero Text */
+        .hero-text-left {
+            position: absolute;
+            left: 80px;
+            top: 50%;
+            transform: translateY(-50%) translateX(0);
+            z-index: 3;
+            opacity: 1;
+            will-change: transform, opacity;
+        }
+
+        .hero-text-left h1 {
+            font-size: 5rem;
+            font-weight: 600;
+            color: white;
+            line-height: 1;
+            margin-bottom: 50px;
+        }
+
+        .hero-text-left .subtitle {
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: white;
+            line-height: 1.4;
+            margin-bottom: 20px;
+        }
+
+        .hero-text-left p {
+            font-size: 14px;
+            color: rgba(255,255,255,0.8);
+            max-width: 320px;
+            line-height: 1.7;
+        }
+
+        .hero-text-right {
+            position: absolute;
+            right: 80px;
+            top: 50%;
+            transform: translateY(-50%) translateX(0);
+            text-align: right;
+            z-index: 3;
+            opacity: 1;
+            will-change: transform, opacity;
+        }
+
+        .hero-text-right h1 {
+            font-size: 5rem;
+            font-weight: 600;
+            color: white;
+            line-height: 1;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            z-index: 3;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .scroll-indicator span {
+            font-size: 11px;
+            color: rgba(255,255,255,0.7);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .scroll-arrow {
+            width: 16px;
+            height: 16px;
+            border-right: 1.5px solid rgba(255,255,255,0.7);
+            border-bottom: 1.5px solid rgba(255,255,255,0.7);
+            transform: rotate(45deg);
+            animation: scrollBounce 2s infinite;
+        }
+
+        @keyframes scrollBounce {
+            0%, 100% { transform: rotate(45deg) translateY(0); }
+            50% { transform: rotate(45deg) translateY(8px); }
+        }
+
+        /* Full Sky Background (revealed after zoom) */
+        .full-sky-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg,
+                #5a9fcf 0%,
+                #7ab8d4 30%,
+                #9ecbe3 50%,
+                #b8dae9 70%,
+                #d4e8f2 100%
+            );
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .full-clouds {
+            position: absolute;
+            width: 300%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            animation: moveClouds 40s linear infinite;
+        }
+
+        /* Book Flight Button */
+        .book-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            border: none;
+            padding: 14px 26px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            z-index: 999;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .book-btn:hover {
+            transform: translateX(-50%) translateY(-3px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+        }
+
+        .book-btn span {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-text-dark);
+        }
+
+        .book-btn .plane-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--color-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .book-btn .plane-icon svg {
+            width: 16px;
+            height: 16px;
+            fill: white;
+        }
+
+        /* ========== SKY TRANSITION SECTION ========== */
+        .sky-transition {
+            min-height: 200vh;
+            background: linear-gradient(180deg,
+                #d4e8f2 0%,
+                #e0eff5 20%,
+                #e8f4f8 40%,
+                #f0f5f0 60%,
+                #f5f2eb 80%,
+                #FFF8ED 100%
+            );
+            position: relative;
+        }
+
+        .sky-clouds-parallax {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            overflow: hidden;
+        }
+
+        .sky-clouds-parallax .cloud-layer {
+            position: absolute;
+            width: 200%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1517483000871-1dbf64a6e1c6?w=1920&q=80');
+            background-size: cover;
+            background-position: center bottom;
+            animation: moveClouds 60s linear infinite;
+            opacity: 0.4;
+        }
+
+        /* ========== FLY IN LUXURY SECTION ========== */
+        .fly-luxury {
+            min-height: 200vh;
+            position: relative;
+            background: linear-gradient(180deg, #FFF8ED 0%, #f5f0e8 50%, #ebe5dc 100%);
+        }
+
+        .fly-luxury-sticky {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 80px;
+            overflow: hidden;
+        }
+
+        .fly-text-left {
+            z-index: 3;
+        }
+
+        .fly-text-left h2 {
+            font-size: 6rem;
+            font-weight: 600;
+            color: var(--color-dark);
+            line-height: 1;
+        }
+
+        .fly-text-left .sub {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: var(--color-dark);
+            margin-top: 30px;
+            line-height: 1.6;
+        }
+
+        .fly-text-right {
+            z-index: 3;
+        }
+
+        .fly-text-right h2 {
+            font-size: 6rem;
+            font-weight: 600;
+            color: var(--color-dark);
+            line-height: 1;
+            text-align: right;
+        }
+
+        .jet-container {
+            position: absolute;
+            left: 50%;
+            top: 100%;
+            transform: translate(-50%, 0);
+            width: 350px;
+            z-index: 2;
+            will-change: transform;
+        }
+
+        .jet-container img {
+            width: 100%;
+            filter: drop-shadow(0 40px 80px rgba(0,0,0,0.3));
+        }
+
+        /* ========== FLEET SECTION ========== */
+        .fleet-section {
+            min-height: 100vh;
+            background: var(--color-cream);
+            padding: 100px 80px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: start;
+        }
+
+        .fleet-left {
+            position: sticky;
+            top: 120px;
+        }
+
+        .fleet-left h3 {
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: var(--color-dark);
+            margin-bottom: 10px;
+        }
+
+        .fleet-left h2 {
+            font-size: 7rem;
+            font-weight: 700;
+            color: var(--color-dark);
+            line-height: 0.9;
+            margin-bottom: 50px;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .spec-item {
+            border-top: 1px solid rgba(0,0,0,0.1);
+            padding-top: 12px;
+        }
+
+        .spec-item .label {
+            font-size: 10px;
+            color: rgba(0,0,0,0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 5px;
+        }
+
+        .spec-item .value {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-dark);
+        }
+
+        .cabin-specs h4 {
+            font-size: 10px;
+            color: rgba(0,0,0,0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 15px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            padding-top: 15px;
+        }
+
+        .cabin-specs .spec-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .cabin-specs .spec-row span:first-child {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .cabin-specs .spec-row span:last-child {
+            font-size: 12px;
+            color: rgba(0,0,0,0.6);
+        }
+
+        .fleet-right {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .fleet-header h3 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: var(--color-dark);
+            line-height: 1.2;
+        }
+
+        .fleet-description {
+            max-width: 380px;
+        }
+
+        .fleet-description h4 {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+        }
+
+        .fleet-description p {
+            font-size: 14px;
+            line-height: 1.8;
+            color: rgba(0,0,0,0.65);
+        }
+
+        .jet-blueprint {
+            width: 100%;
+            max-width: 450px;
+            margin: 20px 0;
+            opacity: 0.8;
+        }
+
+        .jet-blueprint img {
+            width: 100%;
+        }
+
+        /* ========== BENEFITS SECTION ========== */
+        .benefits-section {
+            padding: 100px 80px;
+            background: var(--color-cream);
+        }
+
+        .benefits-header h4 {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: rgba(0,0,0,0.4);
+            margin-bottom: 40px;
+        }
+
+        .benefits-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+        }
+
+        .benefits-list {
+            border-right: 1px solid rgba(0,0,0,0.08);
+            padding-right: 60px;
+        }
+
+        .benefit-item {
+            border-top: 1px solid rgba(0,0,0,0.08);
+            padding: 22px 0;
+            cursor: pointer;
+        }
+
+        .benefit-item:last-child {
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+        }
+
+        .benefit-item .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .benefit-item h3 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--color-dark);
+        }
+
+        .benefit-item .toggle {
+            font-size: 1.3rem;
+            color: var(--color-dark);
+            transition: transform 0.3s ease;
+        }
+
+        .benefit-item .content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+
+        .benefit-item.active .content {
+            max-height: 250px;
+            padding-top: 18px;
+        }
+
+        .benefit-item .content p {
+            font-size: 14px;
+            line-height: 1.8;
+            color: rgba(0,0,0,0.65);
+        }
+
+        .benefits-image {
+            display: flex;
+            align-items: center;
+        }
+
+        .benefits-image img {
+            width: 100%;
+            height: 480px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        /* ========== STATS BAR ========== */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            padding: 30px 80px;
+            background: var(--color-cream);
+            border-top: 1px solid rgba(0,0,0,0.08);
+        }
+
+        .stat-item .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: rgba(0,0,0,0.4);
+            margin-bottom: 5px;
+        }
+
+        .stat-item .value {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .stat-item.time .value {
+            font-size: 2.8rem;
+            font-weight: 300;
+        }
+
+        /* ========== GLOBAL SECTION ========== */
+        .global-section {
+            min-height: 100vh;
+            background: var(--color-dark);
+            position: relative;
+            overflow: hidden;
+            padding: 100px 80px;
+        }
+
+        .global-bg-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 22vw;
+            font-weight: 700;
+            color: rgba(255,255,255,0.025);
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .flights-card {
+            position: absolute;
+            left: 80px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--color-cream);
+            padding: 50px;
+            max-width: 400px;
+            z-index: 3;
+        }
+
+        .flights-card h2 {
+            font-size: 4.5rem;
+            font-weight: 700;
+            color: var(--color-dark);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .flights-card .sub {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 35px;
+        }
+
+        .flights-card .logo-mark {
+            font-size: 1.8rem;
+            color: var(--color-dark);
+            margin-bottom: 18px;
+            font-style: italic;
+        }
+
+        .flights-card p {
+            font-size: 14px;
+            line-height: 1.8;
+            color: rgba(0,0,0,0.65);
+        }
+
+        .global-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            height: calc(100vh - 200px);
+        }
+
+        .destinations-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-left: 450px;
+        }
+
+        .destination-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .destination-row .fly-text {
+            font-size: 1.4rem;
+            color: white;
+        }
+
+        .destination-row .plane-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .destination-row .line {
+            width: 60px;
+            height: 1px;
+            background: rgba(255,255,255,0.25);
+        }
+
+        .destination-row .plane {
+            color: white;
+        }
+
+        .city-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .city-scroll-wrapper {
+            height: 280px;
+            overflow: hidden;
+        }
+
+        .city-scroll-list {
+            animation: cityScroll 18s linear infinite;
+        }
+
+        @keyframes cityScroll {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+
+        .city-item {
+            font-size: 1.8rem;
+            color: rgba(255,255,255,0.25);
+            margin: 6px 0;
+            transition: all 0.4s ease;
+            text-align: right;
+        }
+
+        .city-item.active {
+            font-size: 2.2rem;
+            color: white;
+        }
+
+        .globe-visual {
+            position: absolute;
+            bottom: -25%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 750px;
+            opacity: 0.6;
+        }
+
+        .globe-visual img {
+            width: 100%;
+            filter: invert(1) grayscale(100%) opacity(0.4);
+        }
+
+        /* ========== FOOTER ========== */
+        .footer-section {
+            position: relative;
+            min-height: 100vh;
+            background: var(--color-dark);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .footer-content {
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 100px 80px;
+        }
+
+        .footer-left h3 {
+            font-size: 1.8rem;
+            color: white;
+            font-weight: 400;
+            line-height: 1.5;
+        }
+
+        .footer-right {
+            text-align: right;
+        }
+
+        .footer-right a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            transition: opacity 0.3s ease;
+        }
+
+        .footer-right a:hover {
+            opacity: 0.7;
+        }
+
+        .footer-right .inquiries {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.4);
+            margin-top: 18px;
+        }
+
+        .footer-globe {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 800px;
+            pointer-events: none;
+        }
+
+        .footer-globe img {
+            width: 100%;
+            filter: invert(1) grayscale(100%) opacity(0.15);
+        }
+
+        .footer-bottom {
+            padding: 25px 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .footer-bottom span, .footer-bottom a {
+            font-size: 11px;
+            color: rgba(255,255,255,0.4);
+            text-decoration: none;
+        }
+
+        .footer-bottom a:hover {
+            color: white;
+        }
+
+        .made-by {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* ========== CONTACT MODAL ========== */
+        .contact-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .contact-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--color-cream);
+            padding: 50px;
+            border-radius: 16px;
+            max-width: 450px;
+            width: 90%;
+            transform: translateY(30px);
+            transition: transform 0.3s ease;
+        }
+
+        .contact-modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-content h2 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: var(--color-dark);
+        }
+
+        .modal-content input,
+        .modal-content textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .modal-content textarea {
+            height: 100px;
+            resize: none;
+        }
+
+        .modal-content button[type="submit"] {
+            width: 100%;
+            padding: 16px;
+            background: var(--color-dark);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* ========== ANIMATIONS ========== */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 1024px) {
+            .hero-text-left, .hero-text-right {
+                display: none;
+            }
+
+            .fly-luxury-sticky {
+                padding: 0 40px;
+            }
+
+            .fly-text-left h2, .fly-text-right h2 {
+                font-size: 4rem;
+            }
+
+            .fleet-section {
+                grid-template-columns: 1fr;
+                padding: 60px 40px;
+            }
+
+            .benefits-content {
+                grid-template-columns: 1fr;
+            }
+
+            .benefits-image {
+                display: none;
+            }
+
+            .destinations-col {
+                padding-left: 0;
+            }
+
+            .flights-card {
+                position: relative;
+                left: 0;
+                top: 0;
+                transform: none;
+                margin-bottom: 40px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .airplane-window {
+                width: 280px;
+                height: 380px;
+            }
+
+            .nav-left, .nav-right {
+                display: none;
+            }
+
+            .fleet-left h2 {
+                font-size: 5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Preloader -->
+    <div class="preloader" id="preloader">
+        <div class="preloader-logo">JESKO JETS</div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-left">
+            <a href="#about">About</a>
+            <a href="#fleet">Our Fleet</a>
+            <a href="#advantages">Advantages</a>
+            <a href="#global">Global</a>
+        </div>
+        <div class="nav-center">
+            <span class="logo">Jesko Jets</span>
+        </div>
+        <div class="nav-right">
+            <a href="tel:+971544325050">+971 54 432 5050</a>
+            <a href="mailto:info@jeskojets.com">info@jeskojets.com</a>
+        </div>
+    </nav>
+
+    <!-- Book Flight Button -->
+    <button class="book-btn" id="bookBtn">
+        <span>Book the Flight</span>
+        <div class="plane-icon">
+            <svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+        </div>
+    </button>
+
+    <!-- ========== IMMERSIVE HERO WITH ZOOM EFFECT ========== -->
+    <div class="immersive-container" id="immersiveContainer">
+        <div class="immersive-sticky">
+            <!-- Background -->
+            <div class="hero-bg" id="heroBg"></div>
+
+            <!-- Full sky (revealed after zoom) -->
+            <div class="full-sky-bg" id="fullSky">
+                <div class="full-clouds"></div>
+            </div>
+
+            <!-- Airplane Window -->
+            <div class="airplane-window" id="airplaneWindow">
+                <div class="window-frame"></div>
+                <div class="window-inner">
+                    <div class="sky-view">
+                        <div class="clouds-layer"></div>
+                    </div>
+                    <div class="window-shade"></div>
+                    <div class="window-logo">Jesko Jets</div>
+                </div>
+            </div>
+
+            <!-- Hero Text -->
+            <div class="hero-text-left" id="heroTextLeft">
+                <h1>We are<br>movement</h1>
+                <div class="subtitle">Your freedom to<br>enjoy life</div>
+                <p>Every flight is designed around your comfort, time, and ambitions — so you can focus on what truly matters, while we take care of everything else.</p>
+            </div>
+
+            <div class="hero-text-right" id="heroTextRight">
+                <h1>We are<br>distinction</h1>
+            </div>
+
+            <!-- Scroll Indicator -->
+            <div class="scroll-indicator" id="scrollIndicator">
+                <div class="scroll-arrow"></div>
+                <span>Scroll down</span>
+                <span>To start the journey</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== SKY TRANSITION ========== -->
+    <section class="sky-transition">
+        <div class="sky-clouds-parallax">
+            <div class="cloud-layer"></div>
+        </div>
+    </section>
+
+    <!-- ========== FLY IN LUXURY ========== -->
+    <section class="fly-luxury" id="about">
+        <div class="fly-luxury-sticky">
+            <div class="fly-text-left fade-up">
+                <h2>Fly in</h2>
+                <div class="sub">Luxury<br>that moves<br>with you</div>
+            </div>
+
+            <div class="jet-container" id="jetContainer">
+                <img src="https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=800&q=80" alt="Private Jet" style="transform: rotate(180deg);">
+            </div>
+
+            <div class="fly-text-right fade-up">
+                <h2>Luxury</h2>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FLEET SECTION ========== -->
+    <section class="fleet-section" id="fleet">
+        <div class="fleet-left fade-up">
+            <h3>Gulfstream</h3>
+            <h2>650ER</h2>
+
+            <div class="specs-grid">
+                <div class="spec-item">
+                    <div class="label">Maximum Operating Range</div>
+                    <div class="value">11,263 KM</div>
+                </div>
+                <div class="spec-item">
+                    <div class="label">Speed</div>
+                    <div class="value">480 KNOTS</div>
+                </div>
+                <div class="spec-item">
+                    <div class="label">Passenger Capacity</div>
+                    <div class="value">UP TO 12 SEATS (+1 CABIN SERVER)</div>
+                </div>
+                <div class="spec-item">
+                    <div class="label">Endurance</div>
+                    <div class="value">14 HRS (MAXIMUM FOR EUROPEAN BASED AIRCRAFT)</div>
+                </div>
+                <div class="spec-item">
+                    <div class="label">Baggage Capacity</div>
+                    <div class="value">5.52 M³</div>
+                </div>
+                <div class="spec-item">
+                    <div class="label">Cruising Altitude</div>
+                    <div class="value">15,544 M</div>
+                </div>
+            </div>
+
+            <div class="cabin-specs">
+                <h4>Specification</h4>
+                <div class="spec-row">
+                    <span>CABIN LENGTH</span>
+                    <span>14.05 M²</span>
+                </div>
+                <div class="spec-row">
+                    <span>CABIN WIDTH</span>
+                    <span>2.49 M²</span>
+                </div>
+                <div class="spec-row">
+                    <span>CABIN HEIGHT</span>
+                    <span>1.92 M²</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="fleet-right">
+            <div class="fleet-header fade-up">
+                <h3>Ultra-long-range<br>Aircraft</h3>
+            </div>
+
+            <div class="fleet-description fade-up">
+                <h4>Direct Access to Private Travel</h4>
+                <p>A true time-saving machine it brings Tokyo and New York an hour closer, and at 92% of the speed of sound, it can circle the globe with just a single stop.</p>
+            </div>
+
+            <div class="jet-blueprint fade-up">
+                <svg viewBox="0 0 500 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="50" y="80" width="400" height="40" rx="20" stroke="#2D2423" stroke-width="1" opacity="0.3"/>
+                    <ellipse cx="250" cy="100" rx="180" ry="30" stroke="#2D2423" stroke-width="1" opacity="0.2"/>
+                    <path d="M150 100 L50 60 L50 140 L150 100" stroke="#2D2423" stroke-width="1" opacity="0.3"/>
+                    <path d="M400 100 L450 70 M400 100 L450 130" stroke="#2D2423" stroke-width="1" opacity="0.3"/>
+                    <circle cx="120" cy="100" r="5" fill="#2D2423" opacity="0.2"/>
+                    <circle cx="160" cy="100" r="5" fill="#2D2423" opacity="0.2"/>
+                    <circle cx="200" cy="100" r="5" fill="#2D2423" opacity="0.2"/>
+                    <circle cx="240" cy="100" r="5" fill="#2D2423" opacity="0.2"/>
+                    <circle cx="280" cy="100" r="5" fill="#2D2423" opacity="0.2"/>
+                    <circle cx="320" cy="100" r="5" fill="#2D2423" opacity="0.2"/>
+                    <circle cx="360" cy="100" r="5" fill="#2D2423" opacity="0.2"/>
+                </svg>
+            </div>
+
+            <div class="fleet-description fade-up">
+                <h4>Gulfstream 650ER</h4>
+                <p>Featuring wings designed to minimize anything that could disrupt its natural aerodynamic balance, and powered by high-thrust Rolls-Royce BR725 AI-12 engines, the Gulfstream G650 is engineered for exceptional range and top-end speed.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== BENEFITS SECTION ========== -->
+    <section class="benefits-section" id="advantages">
+        <div class="benefits-header">
+            <h4>A Better Way to Fly</h4>
+        </div>
+
+        <div class="benefits-content">
+            <div class="benefits-list">
+                <div class="benefit-item active">
+                    <div class="header">
+                        <h3>Pets</h3>
+                        <span class="toggle">−</span>
+                    </div>
+                    <div class="content">
+                        <p>Traveling with pets on a private jet means comfort and peace of mind for both owners and their companions. Our dedicated team ensures seamless arrangements, from documentation and safety to onboard care, so that your pet enjoys the same level of attention and luxury as you do.</p>
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="header">
+                        <h3>24/7 availability</h3>
+                        <span class="toggle">+</span>
+                    </div>
+                    <div class="content">
+                        <p>Our team is available around the clock to assist with any travel needs. Whether it's a last-minute charter or a complex multi-leg journey, we're here to make it happen seamlessly.</p>
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="header">
+                        <h3>Onboard services</h3>
+                        <span class="toggle">+</span>
+                    </div>
+                    <div class="content">
+                        <p>Experience personalized luxury with gourmet catering, premium beverages, and attentive cabin crew. Every flight is tailored to your preferences and comfort.</p>
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="header">
+                        <h3>Efficient</h3>
+                        <span class="toggle">+</span>
+                    </div>
+                    <div class="content">
+                        <p>Optimized routing and operational excellence ensure you reach your destination in the most time-effective manner. Skip the queues and fly direct to thousands of airports worldwide.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="benefits-image">
+                <img src="https://images.unsplash.com/photo-1586772002130-b0f3daa6288b?w=800&q=80" alt="Dog on Private Jet">
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <span class="label">Countries Supported</span>
+            <span class="value">174</span>
+        </div>
+        <div class="stat-item">
+            <span class="label">Based in</span>
+            <span class="value">DUBAI, UAE</span>
+        </div>
+        <div class="stat-item time">
+            <span class="label">Local Time</span>
+            <span class="value" id="localTime">00:00</span>
+        </div>
+    </div>
+
+    <!-- ========== GLOBAL SECTION ========== -->
+    <section class="global-section" id="global">
+        <div class="global-bg-text">Global</div>
+
+        <div class="flights-card fade-up">
+            <h2>5K+<br>flights</h2>
+            <div class="sub">Successfully Arranged</div>
+            <div class="logo-mark">JJ</div>
+            <p>Each journey reflects years of expertise, precision, and trust. From last-minute charters to intercontinental business routes — Jesko Jets ensures safety, discretion, and excellence in every flight.</p>
+        </div>
+
+        <div class="global-content">
+            <div class="destinations-col">
+                <div class="destination-row">
+                    <span class="fly-text">Fly anywhere</span>
+                    <div class="plane-line">
+                        <span class="line"></span>
+                        <span class="plane">✈</span>
+                        <span class="line"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="city-col">
+                <div class="city-scroll-wrapper">
+                    <div class="city-scroll-list">
+                        <div class="city-item">Tokyo</div>
+                        <div class="city-item">Paris</div>
+                        <div class="city-item">Tel Aviv</div>
+                        <div class="city-item active">Seoul</div>
+                        <div class="city-item">Mexico City</div>
+                        <div class="city-item">Los Angeles</div>
+                        <div class="city-item">New York</div>
+                        <div class="city-item">Sydney</div>
+                        <div class="city-item">Hong Kong</div>
+                        <div class="city-item">Doha</div>
+                        <div class="city-item">Mykonos</div>
+                        <div class="city-item">Shanghai</div>
+                        <div class="city-item">São Paulo</div>
+                        <div class="city-item">Toronto</div>
+                        <div class="city-item">Lagos</div>
+                        <div class="city-item">Singapore</div>
+                        <div class="city-item">Tokyo</div>
+                        <div class="city-item">Paris</div>
+                        <div class="city-item">Tel Aviv</div>
+                        <div class="city-item">Seoul</div>
+                        <div class="city-item">Mexico City</div>
+                        <div class="city-item">Los Angeles</div>
+                        <div class="city-item">New York</div>
+                        <div class="city-item">Sydney</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="globe-visual">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Simple_world_map.svg/1200px-Simple_world_map.svg.png" alt="Globe">
+        </div>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <section class="footer-section">
+        <div class="footer-content">
+            <div class="footer-left">
+                <h3>Fly anywhere with<br>total comfort and<br>control</h3>
+            </div>
+            <div class="footer-right">
+                <a href="mailto:info@jeskojets.com">info@jeskojets.com</a>
+                <a href="tel:+971544325050">+971 54 432 5050</a>
+                <div class="inquiries">For Inquiries</div>
+            </div>
+        </div>
+
+        <div class="footer-globe">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Simple_world_map.svg/1200px-Simple_world_map.svg.png" alt="World Map">
+        </div>
+
+        <div class="footer-bottom">
+            <span>©2024 JESKO JETS. ALL RIGHTS RESERVED</span>
+            <a href="#">PRIVACY POLICY</a>
+            <div class="made-by">
+                <span>MADE BY</span>
+                <a href="#">THE FIRST THE LAST</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Modal -->
+    <div class="contact-modal" id="contactModal">
+        <button class="modal-close" id="modalClose">×</button>
+        <div class="modal-content">
+            <h2>Book Your Flight</h2>
+            <form id="contactForm">
+                <input type="text" placeholder="Full Name" required>
+                <input type="email" placeholder="Email Address" required>
+                <input type="tel" placeholder="Phone Number" required>
+                <input type="text" placeholder="Departure City">
+                <input type="text" placeholder="Destination">
+                <textarea placeholder="Additional Details"></textarea>
+                <button type="submit">Send Request</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ========== PRELOADER ==========
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('preloader').classList.add('hidden');
+            }, 1200);
+        });
+
+        // ========== IMMERSIVE SCROLL ZOOM EFFECT ==========
+        const immersiveContainer = document.getElementById('immersiveContainer');
+        const airplaneWindow = document.getElementById('airplaneWindow');
+        const heroBg = document.getElementById('heroBg');
+        const fullSky = document.getElementById('fullSky');
+        const heroTextLeft = document.getElementById('heroTextLeft');
+        const heroTextRight = document.getElementById('heroTextRight');
+        const scrollIndicator = document.getElementById('scrollIndicator');
+        const navbar = document.getElementById('navbar');
+        const windowLogo = document.querySelector('.window-logo');
+
+        function handleImmersiveScroll() {
+            const rect = immersiveContainer.getBoundingClientRect();
+            const scrollProgress = Math.min(1, Math.max(0, -rect.top / (rect.height - window.innerHeight)));
+
+            // Window zoom effect (scale from 1 to 20 for more dramatic effect)
+            const scale = 1 + scrollProgress * 19;
+            airplaneWindow.style.transform = `translate(-50%, -50%) scale(${scale})`;
+
+            // Text parallax effect - slide texts outward as scroll progresses
+            const textParallaxDistance = scrollProgress * 300; // pixels to move
+            const fadeOutPoint = 0.2;
+            const elementOpacity = Math.max(0, 1 - scrollProgress / fadeOutPoint);
+
+            // Left text moves left, right text moves right (parallax)
+            heroTextLeft.style.transform = `translateY(-50%) translateX(-${textParallaxDistance}px)`;
+            heroTextLeft.style.opacity = elementOpacity;
+
+            heroTextRight.style.transform = `translateY(-50%) translateX(${textParallaxDistance}px)`;
+            heroTextRight.style.opacity = elementOpacity;
+
+            scrollIndicator.style.opacity = elementOpacity;
+
+            // Window logo moves upward as scroll progresses
+            const logoMoveUp = scrollProgress * 150; // pixels to move up
+            windowLogo.style.transform = `translate(-50%, calc(-50% - ${logoMoveUp}px))`;
+
+            // Fade out hero background, fade in full sky
+            const bgFadeStart = 0.25;
+            const bgFadeEnd = 0.6;
+            if (scrollProgress > bgFadeStart) {
+                const bgProgress = Math.min(1, (scrollProgress - bgFadeStart) / (bgFadeEnd - bgFadeStart));
+                heroBg.style.opacity = 1 - bgProgress;
+                fullSky.style.opacity = bgProgress;
+            } else {
+                heroBg.style.opacity = 1;
+                fullSky.style.opacity = 0;
+            }
+
+            // Navigation background
+            if (scrollProgress > 0.1) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        }
+
+        // ========== JET PARALLAX ==========
+        const jetContainer = document.getElementById('jetContainer');
+        const flyLuxury = document.getElementById('about');
+
+        function handleJetParallax() {
+            const rect = flyLuxury.getBoundingClientRect();
+            const sectionHeight = flyLuxury.offsetHeight;
+            const viewportHeight = window.innerHeight;
+
+            // Calculate how far we've scrolled into the section
+            const scrollIntoSection = -rect.top;
+            const maxScroll = sectionHeight - viewportHeight;
+            const progress = Math.min(1, Math.max(0, scrollIntoSection / maxScroll));
+
+            // Move jet from bottom to center to top
+            const startY = 100; // Start below (100%)
+            const endY = -100; // End above (-100%)
+            const currentY = startY + (endY - startY) * progress;
+
+            jetContainer.style.transform = `translate(-50%, ${currentY}%)`;
+        }
+
+        // ========== SCROLL HANDLER ==========
+        function onScroll() {
+            handleImmersiveScroll();
+            handleJetParallax();
+        }
+
+        window.addEventListener('scroll', onScroll);
+        onScroll(); // Initial call
+
+        // ========== INTERSECTION OBSERVER FOR FADE ANIMATIONS ==========
+        const fadeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.fade-up').forEach(el => fadeObserver.observe(el));
+
+        // ========== BENEFITS ACCORDION ==========
+        document.querySelectorAll('.benefit-item').forEach(item => {
+            item.querySelector('.header').addEventListener('click', () => {
+                const isActive = item.classList.contains('active');
+                document.querySelectorAll('.benefit-item').forEach(i => {
+                    i.classList.remove('active');
+                    i.querySelector('.toggle').textContent = '+';
+                });
+                if (!isActive) {
+                    item.classList.add('active');
+                    item.querySelector('.toggle').textContent = '−';
+                }
+            });
+        });
+
+        // ========== LOCAL TIME ==========
+        function updateTime() {
+            const now = new Date();
+            const dubaiTime = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Dubai' }));
+            document.getElementById('localTime').textContent =
+                dubaiTime.getHours().toString().padStart(2, '0') + ':' +
+                dubaiTime.getMinutes().toString().padStart(2, '0');
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // ========== CITY LIST ACTIVE STATE ==========
+        const cityItems = document.querySelectorAll('.city-item');
+        let currentCity = 3;
+        setInterval(() => {
+            cityItems.forEach(item => item.classList.remove('active'));
+            currentCity = (currentCity + 1) % 16;
+            if (cityItems[currentCity]) cityItems[currentCity].classList.add('active');
+            if (cityItems[currentCity + 16]) cityItems[currentCity + 16].classList.add('active');
+        }, 2000);
+
+        // ========== MODAL ==========
+        const bookBtn = document.getElementById('bookBtn');
+        const contactModal = document.getElementById('contactModal');
+        const modalClose = document.getElementById('modalClose');
+
+        bookBtn.addEventListener('click', () => contactModal.classList.add('active'));
+        modalClose.addEventListener('click', () => contactModal.classList.remove('active'));
+        contactModal.addEventListener('click', (e) => {
+            if (e.target === contactModal) contactModal.classList.remove('active');
+        });
+
+        document.getElementById('contactForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Thank you for your inquiry! We will contact you shortly.');
+            contactModal.classList.remove('active');
+        });
+
+        // ========== SMOOTH SCROLL ==========
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
